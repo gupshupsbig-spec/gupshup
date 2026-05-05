@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gup Shup Photo Frame</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #f4f4f4; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; }
+        canvas { max-width: 100%; height: auto; border: 1px solid #ccc; margin-top: 20px; display: none; }
+        .controls { margin-bottom: 20px; }
+        button, label { background: #6a1b9a; color: white; padding: 10px 20px; border-radius: 5px; cursor: pointer; border: none; font-size: 16px; margin: 5px; }
+        button:disabled { background: #ccc; }
+        input[type="file"] { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Gup Shup Frame Generator</h2>
+    <div class="controls">
+        <label for="upload">Upload Visit Photo</label>
+        <input type="file" id="upload" accept="image/*">
+        <button id="downloadBtn" disabled>Download to Gallery</button>
+    </div>
+    <canvas id="canvas"></canvas>
+</div>
+
+<script>
+    const upload = document.getElementById('upload');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // Configuration for the frame area
+    // Adjust these values based on the exact coordinates of the white box in your frame
+    const frameImg = new Image();
+    frameImg.src = 'frame.png'; // Make sure your frame image is named exactly this
+
+    upload.addEventListener('change', (e) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const userImg = new Image();
+            userImg.onload = () => {
+                // Set canvas size to match the frame image
+                canvas.width = frameImg.width;
+                canvas.height = frameImg.height;
+                canvas.style.display = 'block';
+
+                // 1. Draw the user's uploaded photo in the specific box area
+                // Coordinates for the white "Space to Place" area (Approximate based on image)
+                const targetX = 100;
+                const targetY = 145;
+                const targetWidth = 800;
+                const targetHeight = 490;
+
+                // Fill background white first to avoid transparency issues
+                ctx.fillStyle = "white";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Draw user image (cropped/fitted to the box)
+                ctx.drawImage(userImg, targetX, targetY, targetWidth, targetHeight);
+
+                // 2. Draw the frame on top
+                ctx.drawImage(frameImg, 0, 0);
+
+                downloadBtn.disabled = false;
+            };
+            userImg.src = event.target.result;
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    });
+
+    downloadBtn.addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = 'GupShup_Visit.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    });
+</script>
+
+</body>
+</html>
